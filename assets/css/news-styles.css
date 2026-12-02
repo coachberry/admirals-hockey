@@ -108,7 +108,7 @@
 
 .article-modal-title { font-size: 1.6rem; font-weight: 700; color: #111; line-height: 1.3; margin-bottom: 0.5rem; }
 .article-modal-date { font-size: 0.85rem; color: #888; margin-bottom: 1.5rem; }
-.article-modal-content { font-size: 0.95rem; color: #333; line-height: 1.8; white-space: pre-wrap; }
+.article-modal-content { font-size: 0.95rem; color: #333; line-height: 1.8; white-space: normal; }
 
 @media (max-width: 768px) {
   .news-grid { grid-template-columns: 1fr; }
