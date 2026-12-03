@@ -2147,7 +2147,17 @@ document.getElementById('saveNewsBtn').addEventListener('click', async () => {
   if (htmlBtn && htmlBtn.classList.contains('active')) {
     bodyContent = document.getElementById('newsContent').value;
   } else {
-    bodyContent = document.getElementById('newsContentVisual')?.innerHTML || '';
+    const _visualEl = document.getElementById('newsContentVisual');
+    if (_visualEl) {
+      // Read from a copy so the image toolbar and selection border are never saved into the post
+      const _clone = _visualEl.cloneNode(true);
+      _clone.querySelectorAll('.img-resize-controls').forEach(el => el.remove());
+      _clone.querySelectorAll('img').forEach(img => {
+        if (/2px solid/.test(img.style.border)) img.style.border = '';
+        if (!(img.getAttribute('style') || '').trim()) img.removeAttribute('style');
+      });
+      bodyContent = _clone.innerHTML;
+    }
   }
 
   if (slug) {

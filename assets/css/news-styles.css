@@ -124,3 +124,7 @@
 .article-modal-content a:hover {
   color: #3d0f18;
 }
+
+/* Editor-only image controls that were saved into older posts */
+.article-modal-content .img-resize-controls { display: none !important; }
+.article-modal-content img[style*="2px solid"] { border: 0 !important; }
