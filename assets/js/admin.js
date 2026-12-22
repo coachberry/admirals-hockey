@@ -2185,7 +2185,7 @@ document.getElementById('saveNewsBtn').addEventListener('click', async () => {
     date: document.getElementById('newsDate').value,
     category: document.getElementById('newsCategory').value,
     summary,
-    content: bodyContent,
+    content: window.__newsApplyCaptions(bodyContent),
     imageURL: newsImgURL,
     featured: isFeatured,
     homeCard: isHomeCard,
@@ -2389,18 +2389,72 @@ window.insertLinkBio = function() {
 };
 
 // Click handler for resizing images in the visual editor
+// Also edits alt text and captions. A caption is kept on the image as data-caption while
+// editing and is turned into <figure>/<figcaption> when the post is saved.
+window.__newsUnwrapFigure = function (img) {
+  const fig = img.closest && img.closest('figure.news-fig');
+  if (!fig) return;
+  const cap = fig.querySelector('figcaption');
+  img.setAttribute('data-caption', cap ? cap.textContent : '');
+  img.style.width = (fig.style.width && fig.style.width !== 'fit-content') ? fig.style.width : '';
+  img.style.margin = fig.style.margin || '0.5rem 0';
+  img.style.display = 'block';
+  img.style.height = 'auto';
+  img.style.float = 'none';
+  fig.replaceWith(img);
+};
+
+window.__newsApplyCaptions = function (html) {
+  if (!html || html.indexOf('data-caption') === -1) return html;
+  const box = document.createElement('div');
+  box.innerHTML = html;
+  box.querySelectorAll('img[data-caption]').forEach(img => {
+    const cap = (img.getAttribute('data-caption') || '').trim();
+    img.removeAttribute('data-caption');
+    if (!cap) return;
+    const w = img.style.width;
+    const m = img.style.margin || '0.5rem 0';
+    const fig = document.createElement('figure');
+    fig.className = 'news-fig';
+    fig.style.cssText = 'margin:' + m + ';width:' + (w || 'fit-content') + ';max-width:100%;';
+    if (w) img.style.width = '100%';
+    img.style.margin = '0';
+    img.style.display = 'block';
+    img.style.float = 'none';
+    img.style.border = '';
+    const target = (img.parentElement && img.parentElement.tagName === 'A') ? img.parentElement : img;
+    const holder = target.parentElement;
+    if (holder && holder.tagName === 'P') {
+      holder.after(fig);
+      fig.appendChild(target);
+      if (!holder.textContent.trim() && !holder.querySelector('img,a')) holder.remove();
+    } else {
+      target.replaceWith(fig);
+      fig.appendChild(target);
+    }
+    const fc = document.createElement('figcaption');
+    fc.textContent = cap;
+    fc.style.cssText = 'font-size:0.9em;color:#666;margin-top:6px;text-align:left;';
+    fig.appendChild(fc);
+  });
+  return box.innerHTML;
+};
+
 document.addEventListener('click', (e) => {
   const visual = document.getElementById('newsContentVisual');
   if (!visual) return;
+  // Clicks inside the toolbar (buttons, text boxes) must not close it
+  if (e.target.closest && e.target.closest('.img-resize-controls')) return;
   // Remove any existing resize controls
   document.querySelectorAll('.img-resize-controls').forEach(el => el.remove());
 
   if (e.target.tagName === 'IMG' && visual.contains(e.target)) {
     const img = e.target;
+    window.__newsUnwrapFigure(img);
     const controls = document.createElement('div');
     controls.className = 'img-resize-controls';
     controls.contentEditable = false;
-    controls.style.cssText = 'display:flex;gap:0.4rem;align-items:center;background:#333;padding:4px 8px;border-radius:4px;margin:4px 0;width:fit-content;';
+    controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;background:#333;padding:4px 8px;border-radius:4px;margin:4px 0;width:fit-content;max-width:100%;';
     controls.innerHTML = `
       <span style="color:white;font-size:0.75rem;">Size:</span>
       <button type="button" style="font-size:0.75rem;padding:2px 8px;cursor:pointer;">25%</button>
@@ -2411,6 +2465,12 @@ document.addEventListener('click', (e) => {
       <button type="button" style="font-size:0.75rem;padding:2px 8px;cursor:pointer;">Left</button>
       <button type="button" style="font-size:0.75rem;padding:2px 8px;cursor:pointer;">Center</button>
       <button type="button" style="font-size:0.75rem;padding:2px 8px;cursor:pointer;">Right</button>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;width:100%;">
+        <span style="color:white;font-size:0.75rem;">Alt text:</span>
+        <input type="text" class="img-alt-input" placeholder="Describe the photo (for screen readers)" style="font-size:0.75rem;padding:2px 6px;width:240px;max-width:100%;">
+        <span style="color:white;font-size:0.75rem;margin-left:0.5rem;">Caption:</span>
+        <input type="text" class="img-caption-input" placeholder="Shown under the photo" style="font-size:0.75rem;padding:2px 6px;width:260px;max-width:100%;">
+      </div>
     `;
     const buttons = controls.querySelectorAll('button');
     buttons[0].onclick = () => { img.style.width = '25%'; img.style.height = 'auto'; };
@@ -2420,6 +2480,19 @@ document.addEventListener('click', (e) => {
     buttons[4].onclick = () => { img.style.display = 'block'; img.style.margin = '0.5rem auto 0.5rem 0'; img.style.float = 'none'; };
     buttons[5].onclick = () => { img.style.display = 'block'; img.style.margin = '0.5rem auto'; img.style.float = 'none'; };
     buttons[6].onclick = () => { img.style.display = 'block'; img.style.margin = '0.5rem 0 0.5rem auto'; img.style.float = 'none'; };
+    const altInput = controls.querySelector('.img-alt-input');
+    const capInput = controls.querySelector('.img-caption-input');
+    altInput.value = img.getAttribute('alt') || '';
+    capInput.value = img.getAttribute('data-caption') || '';
+    altInput.addEventListener('input', () => img.setAttribute('alt', altInput.value));
+    capInput.addEventListener('input', () => {
+      if (capInput.value.trim()) img.setAttribute('data-caption', capInput.value);
+      else img.removeAttribute('data-caption');
+    });
+    [altInput, capInput].forEach(inp => inp.addEventListener('keydown', (ev) => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); }
+    }));
     img.parentNode.insertBefore(controls, img.nextSibling);
     img.style.border = '2px solid #5D1725';
   } else {
