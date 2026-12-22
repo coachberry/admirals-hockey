@@ -388,3 +388,13 @@
 @media (max-width: 768px) {
   .home-games-col { margin-bottom: 2rem; }
 }
+
+/* List spacing in news posts (homepage modal) */
+.article-modal-content ul,
+.article-modal-content ol {
+  margin: 0 0 var(--article-p-spacing, 12px) !important;
+  padding-left: 24px !important;
+}
+.article-modal-content li {
+  margin-bottom: 4px;
+}
