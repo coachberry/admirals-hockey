@@ -1,0 +1,65 @@
+/* Shared styling for news post bodies and bylines.
+   Loaded by the homepage popup, the News page popup and the full post page,
+   so change post styling here and all three update. */
+
+.article-modal-content {
+  font-size: 0.95rem;
+  color: #333;
+  line-height: 1.8;
+  white-space: normal;
+}
+
+/* Links */
+.article-modal-content a:link,
+.article-modal-content a:visited {
+  color: #5D1725;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.article-modal-content a:hover {
+  color: #3d0f18;
+}
+
+/* Editor-only image controls that were saved into older posts */
+.article-modal-content .img-resize-controls { display: none !important; }
+.article-modal-content img[style*="2px solid"] { border: 0 !important; }
+
+/* Lists */
+.article-modal-content ul,
+.article-modal-content ol {
+  margin: 0 0 var(--article-p-spacing, 12px) !important;
+  padding-left: 24px !important;
+}
+.article-modal-content li {
+  margin-bottom: 4px;
+}
+
+/* Byline on phones: name and title on one line, date and location on the next */
+@media (max-width: 768px) {
+  .article-byline { gap: 6px !important; }
+  .article-byline-role {
+    display: inline !important;
+    margin-left: 0 !important;
+  }
+  .article-byline-role:not(:empty)::before {
+    content: "\00B7";
+    margin: 0 0.4rem;
+    font-style: normal;
+  }
+  .article-byline-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+  }
+  .article-byline-location {
+    display: inline !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: 0 !important;
+  }
+  .article-byline-location:not(:empty)::before {
+    content: "\00B7";
+    margin-right: 0.5rem;
+  }
+}

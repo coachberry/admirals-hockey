@@ -321,7 +321,8 @@ exports.newsPostPage = onRequest(async (req, res) => {
   </div>
 </div>`;
 
-    const headExtra = `<link rel="stylesheet" href="/assets/css/news-styles.css">`;
+    const headExtra = `<link rel="stylesheet" href="/assets/css/news-styles.css">
+<link rel="stylesheet" href="/assets/css/article-body.css">`;
     const html = pageShell({ title, description, image, pageUrl, ogType: "article", headExtra, bodyHtml });
 
     res.set("Cache-Control", "public, max-age=30, s-maxage=60");
